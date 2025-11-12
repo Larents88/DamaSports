@@ -11,8 +11,8 @@ public class ClubDeportivo {
    private Connection conexion;
 
     public ClubDeportivo() throws SQLException {
-        conexion= DriverManager.getConnection("jdbc:mysql://localhost:3306/club_dama",
-                                        "root","alumno");
+        conexion= DriverManager.getConnection("jdbc:mysql://localhost:3307/club_dama",
+                                        "root","alumnoDAM");
     }
 
     public ArrayList<Socio> getSocios() {
