@@ -3,12 +3,13 @@ package servicio;
 
 import modelo.*;
 
+import java.io.*;
 import java.sql.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 
-public class ClubDeportivo  {
+public class ClubDeportivo {
 
     //Conexion a la base de datos
     private Connection conexion;
@@ -17,23 +18,11 @@ public class ClubDeportivo  {
     ArrayList<Reserva> reservas = new ArrayList<>();
 
     public ClubDeportivo() throws SQLException {
-        conexion = DriverManager.getConnection("jdbc:mysql://localhost:3307/club_dama", "root", "04112023");
-    }
-
-    public ArrayList<Socio> getSocios() {
-        return socios;
-    }
-
-    public ArrayList<Pista> getPistas() {
-        return pistas;
-    }
-
-    public ArrayList<Reserva> getReservas() {
-        return reservas;
+        conexion = DriverManager.getConnection("jdbc:mysql://localhost:3307/club_dama", "root", "alumnoDAM");
     }
 
     /**
-     * Metodo que carga los datos de socios de la base de datos
+     * Metodo que cargalos datos de socios de la base de datos
      *
      * @author Hugo
      */
@@ -52,7 +41,7 @@ public class ClubDeportivo  {
     }
 
     /**
-     * Metodo que carga los datos de pistas de la base de datos
+     * Metodo que cargalos datos de pistas de la base de datos
      *
      * @author Hugo
      */
@@ -70,7 +59,7 @@ public class ClubDeportivo  {
     }
 
     /**
-     * Metodo que carga los datos de reservas de la base de datos
+     * Metodo que cargalos datos de reservas de la base de datos
      *
      * @author Hugo
      */
@@ -82,34 +71,13 @@ public class ClubDeportivo  {
 
         while (rs.next()) {
             Reserva r = new Reserva(rs.getString(1), rs.getString(2), rs.getString(3),
-                    rs.getObject(4, LocalDate.class), rs.getObject(5, LocalTime.class), rs.getInt(6), rs.getDouble(7));
+                    rs.getObject(4, LocalDate.class), rs.getObject(5, LocalTime.class), rs.getInt(6), rs.getInt(7));
             reservas.add(r);
         }
     }
 
 
-    /**
-     * Metodo para dar de alta una pista
-     * @param pista
-     * @throws IdObligatorioException si la pista ya existe
-     * @author Milena
-     */
-    public boolean insertarPista(Pista pista) throws SQLException {
-        for (Pista pista1 : pistas) {
-            if (pista1.getIdPista().equals(pista.getIdPista())) {
-                return false;
-            }
-        }
-        String sentenciaSQL = "INSERT INTO pistas VALUES (?,?,?)";
-        PreparedStatement pst = null;
-        pst = conexion.prepareStatement(sentenciaSQL);
-        pst.setString(1, pista.getIdPista());
-        pst.setString(2, pista.getDeporte());
-        pst.setBoolean(3, pista.isDisponible());
-        pst.executeUpdate();
-        pistas.add(pista);
-        return true;
-    }
+    // ---MÉTODOS DE SOCIO---
 
     /**
      * Metodo valida que un ID de socio no exista en el ArrayList de socios
@@ -138,33 +106,42 @@ public class ClubDeportivo  {
         return true;
     }
 
+
     /**
-     * Metodo que busca el socio a bajar por ID y lo guarda en una variable de tipo Socio
-     * Una vez que lo encuentra busca reservas asociadas a ese ID de socio, si hay una reserva
-     * salta una excepcion y si no hay reservas lo elimina
+     * Metodo que elimina un socio de la base de datos y de la lista de socio
      *
      * @param idSocio
-     * @throws IdObligatorioException
-     * @author Milena
+     * @author Daniel
      */
     public void bajaSocio(String idSocio) {
-        Socio socioABajar = null;
-        for (Socio socio1 : socios) {
-            if (socio1.getIdSocio().equals(idSocio)) {
-                socioABajar = socio1;
-                break;
+        String delete = "DELETE * FROM socios WHERE id_socio = idSocio";
+        PreparedStatement sentencia = null;
+
+        //una vez que elimines de la base de datos el socio, elimino de la lista de socio
+        for (Reserva reserva : reservas) {
+            if (reserva.getIdSocio().equals(idSocio)) {
+                socios.remove(reserva);
             }
         }
-        if (socioABajar != null) {
-            LocalDate fechaHoy = LocalDate.now();
-            for (Reserva reserva : reservas) {
-                if (reserva.getIdSocio().equals(socioABajar.getIdSocio()) && reserva.getFecha().isAfter(fechaHoy)) {
-                    throw new IdObligatorioException("El socio no se puede dar de baja porque tiene reservas futuras");
+
+        try {
+            sentencia = conexion.prepareStatement(delete);
+            sentencia.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            if (sentencia != null)
+                try {
+                    sentencia.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
                 }
-            }
-            socios.remove(socioABajar);
         }
+
+
     }
+
+    // --- MÉTODOS DE RESERVA ---
 
 
     /**
@@ -225,25 +202,59 @@ public class ClubDeportivo  {
         return true;
     }
     /**
-     * Metodo para dar de baja una reserva por ID
-     * @param idReserva
-     * @throws IdObligatorioException si la reserva no existe
-     * @author Luis
+     * Metodo para dar de alta una pista
+     * @param pista
+     * @throws IdObligatorioException si la pista ya existe
+     * @author Milena
      */
-    public void bajaReserva(String idReserva) {
-        Reserva reservaAEliminar = null;
-        for (Reserva reserva : reservas) {
-            if (reserva.getIdReserva().trim().equalsIgnoreCase(idReserva)) {
-                reservaAEliminar = reserva;
-                break;
+    public boolean insertarPista(Pista pista) throws SQLException {
+        for (Pista pista1 : pistas) {
+            if (pista1.getIdPista().equals(pista.getIdPista())) {
+                return false;
             }
         }
-        if (reservaAEliminar == null) {
-            throw new IdObligatorioException("No existe una reserva con ese ID");
-        }
-        reservas.remove(reservaAEliminar);
+        String sentenciaSQL = "INSERT INTO pistas VALUES (?,?,?)";
+        PreparedStatement pst = null;
+        pst = conexion.prepareStatement(sentenciaSQL);
+        pst.setString(1, pista.getIdPista());
+        pst.setString(2, pista.getDeporte());
+        pst.setBoolean(3, pista.isDisponible());
+        pst.executeUpdate();
+        pistas.add(pista);
+        return true;
     }
+    /**
+     * Metodo que elimina una reserva de la base de datos y de la lista de reservas
+     *
+     * @param idReserva
+     * @author Daniel
+     */
 
+    public void bajaReserva(String idReserva) {
+        String delete = "DELETE * FROM socios WHERE id_reserva = idReserva";
+        PreparedStatement sentencia = null;
 
+        //una vez que elimines de la base de datos la reserva, elimino de la lista de reservas
+        for (Reserva reserva : reservas) {
+            if (reserva.getIdSocio().equals(idReserva)) {
+                socios.remove(reserva);
+            }
+        }
+
+        try {
+            sentencia = conexion.prepareStatement(delete);
+            sentencia.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            if (sentencia != null)
+                try {
+                    sentencia.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+        }
+
+    }
 
 }
