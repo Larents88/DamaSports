@@ -20,6 +20,18 @@ public class ClubDeportivo  {
         conexion = DriverManager.getConnection("jdbc:mysql://localhost:3307/club_dama", "root", "04112023");
     }
 
+    public ArrayList<Socio> getSocios() {
+        return socios;
+    }
+
+    public ArrayList<Pista> getPistas() {
+        return pistas;
+    }
+
+    public ArrayList<Reserva> getReservas() {
+        return reservas;
+    }
+
     /**
      * Metodo que carga los datos de socios de la base de datos
      *
@@ -40,7 +52,7 @@ public class ClubDeportivo  {
     }
 
     /**
-     * Metodo que cargalos datos de pistas de la base de datos
+     * Metodo que carga los datos de pistas de la base de datos
      *
      * @author Hugo
      */
@@ -58,7 +70,7 @@ public class ClubDeportivo  {
     }
 
     /**
-     * Metodo que cargalos datos de reservas de la base de datos
+     * Metodo que carga los datos de reservas de la base de datos
      *
      * @author Hugo
      */
@@ -70,7 +82,7 @@ public class ClubDeportivo  {
 
         while (rs.next()) {
             Reserva r = new Reserva(rs.getString(1), rs.getString(2), rs.getString(3),
-                    rs.getObject(4, LocalDate.class), rs.getObject(5, LocalTime.class), rs.getInt(6), rs.getInt(7));
+                    rs.getObject(4, LocalDate.class), rs.getObject(5, LocalTime.class), rs.getInt(6), rs.getDouble(7));
             reservas.add(r);
         }
     }
