@@ -171,7 +171,6 @@ public class ClubDeportivo {
 
         return true;
     }
-
     /**
      * Metodo que elimina una reserva de la base de datos y de la lista de reservas
      *

@@ -24,7 +24,6 @@ public class CambiarDisponibilidadView extends GridPane {
         cambiar.setOnAction(e -> {
             try {
           //   club.cambiarDisponibilidadPista(id.getText(), disponible.isSelected());
-
             } catch (Exception ex) {
                 showError(ex.getMessage());
             }

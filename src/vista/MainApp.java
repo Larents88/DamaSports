@@ -32,8 +32,6 @@ public class MainApp extends Application {
         } catch (SQLException e) {
            showError("Error de conexion" + e.getMessage());
         }
-
-
         root = new BorderPane();
         root.setTop(buildMenuBar());
         status = new Label("Listo");
