@@ -3,6 +3,7 @@ package servicio;
 
 import modelo.*;
 
+import java.io.*;
 import java.sql.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -17,7 +18,7 @@ public class ClubDeportivo  {
     ArrayList<Reserva> reservas = new ArrayList<>();
 
     public ClubDeportivo() throws SQLException {
-        conexion = DriverManager.getConnection("jdbc:mysql://localhost:3307/club_dama", "root", "04112023");
+        conexion = DriverManager.getConnection("jdbc:mysql://localhost:3307/club_dama", "root", "alumnoDAM");
     }
 
     public ArrayList<Socio> getSocios() {
@@ -88,6 +89,7 @@ public class ClubDeportivo  {
     }
 
 
+
     /**
      * Metodo para dar de alta una p
      * @param p
@@ -111,6 +113,9 @@ public class ClubDeportivo  {
         return true;
     }
 
+    // ---MÉTODOS DE SOCIO---
+
+
     /**
      * Metodo valida que un ID de s no exista en el ArrayList de socios
      *
@@ -118,6 +123,7 @@ public class ClubDeportivo  {
      * @return false si el ID de s ya existe
      * @author Milena
      */
+
     public boolean insertarSocio(Socio s) throws SQLException {
         for (Socio socio : socios) {
             if (socio.getIdSocio().equals(s.getIdSocio())) {
@@ -135,7 +141,6 @@ public class ClubDeportivo  {
         pst.setString(6, s.getEmail());
         pst.executeUpdate();
         socios.add(s);
-        return true;
     }
 
     /**
@@ -166,64 +171,56 @@ public class ClubDeportivo  {
         }
     }
 
+    // --- MÉTODOS DE RESERVA ---
 
-    /**
-     * Metodo para dar de alta una reserva
-     * Verifica que el socio exista, que la pista exista y esté disponible,
-     * y que no haya otra reserva que solape en la misma pista y horario
-     * @param reserva
-     * @return true si la reserva se añade correctamente
-     * @throws IdObligatorioException si el socio o pista no existen, o si hay conflicto de horario
-     * @author Milena
-     */
-    public boolean insertarReserva(Reserva reserva) throws SQLException {
-        boolean socioExiste = false;
-        for (Socio socio : socios) {
-            if (socio.getIdSocio().equals(reserva.getIdSocio())) {
-                socioExiste = true;
-                break;
-            }
-        }
-        if (!socioExiste) {
-            throw new IdObligatorioException("No existe un socio con ese ID");
-        }
-
-        Pista pistaEncontrada = null;
-        for (Pista pista : pistas) {
-            if (pista.getIdPista().equals(reserva.getIdPista())) {
-                pistaEncontrada = pista;
-                break;
-            }
-        }
-        if (pistaEncontrada == null) {
-            throw new IdObligatorioException("No existe una pista con ese ID");
-        }
-        if (!pistaEncontrada.isDisponible()) {
-            throw new IdObligatorioException("La pista no está disponible");
-        }
-
-        for (Reserva r : reservas) {
-            if (r.getIdPista().equals(reserva.getIdPista()) && r.getFecha().equals(reserva.getFecha())) {
-                boolean solapa = reserva.getHoraInicio().equals(r.getHoraInicio());
-                if (solapa) {
-                    throw new IdObligatorioException("Ya existe una reserva en esa pista en ese horario");
-                }
-            }
-        }
-        String sentenciaSQL = "INSERT INTO reservas VALUES (?,?,?,?,?,?,?)";
-        PreparedStatement pst = null;
-        pst = conexion.prepareStatement(sentenciaSQL);
-        pst.setString(1, reserva.getIdReserva());
-        pst.setString(2, reserva.getIdSocio());
-        pst.setString(3, reserva.getIdPista());
-        pst.setObject(4, reserva.getFecha());
-        pst.setObject(5, reserva.getHoraInicio());
-        pst.setInt(6, reserva.getDuracionMin());
-        pst.setDouble(7, reserva.getPrecio());
-        pst.executeUpdate();
-        reservas.add(reserva);
-        return true;
-    }
+//    /**
+//     * Metodo para dar de alta una reserva
+//     * Verifica que el socio exista, que la pista exista y esté disponible,
+//     * y que no haya otra reserva que solape en la misma pista y horario
+//     * @param reserva
+//     * @return true si la reserva se añade correctamente
+//     * @throws IdObligatorioException si el socio o pista no existen, o si hay conflicto de horario
+//     * @author Luis
+//     */
+//    public boolean altaReserva(Reserva reserva) {
+//        boolean socioExiste = false;
+//        for (Socio socio : socios) {
+//            if (socio.getIdSocio().equals(reserva.getIdSocio())) {
+//                socioExiste = true;
+//                break;
+//            }
+//        }
+//        if (!socioExiste) {
+//            throw new IdObligatorioException("No existe un socio con ese ID");
+//        }
+//
+//        Pista pistaEncontrada = null;
+//        for (Pista pista : pistas) {
+//            if (pista.getIdPista().equals(reserva.getIdPista())) {
+//                pistaEncontrada = pista;
+//                break;
+//            }
+//        }
+//        if (pistaEncontrada == null) {
+//            throw new IdObligatorioException("No existe una pista con ese ID");
+//        }
+//        if (!pistaEncontrada.isDisponible()) {
+//            throw new IdObligatorioException("La pista no está disponible");
+//        }
+//
+//        for (Reserva r : reservas) {
+//            if (r.getIdPista().equals(reserva.getIdPista()) && r.getFecha().equals(reserva.getFecha())) {
+//                boolean solapa = !(reserva.getHoraInicio().isAfter(r.getHoraFin()) || reserva.getHoraFin().isBefore(r.getHoraInicio()));
+//                if (solapa) {
+//                    throw new IdObligatorioException("Ya existe una reserva en esa pista en ese horario");
+//                }
+//            }
+//        }
+//
+//        reservas.add(reserva);
+//
+//        return true;
+//    }
 
     /**
      * Metodo para dar de baja una reserva por ID
@@ -244,7 +241,5 @@ public class ClubDeportivo  {
         }
         reservas.remove(reservaAEliminar);
     }
-
-
 
 }

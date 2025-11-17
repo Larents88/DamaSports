@@ -32,8 +32,9 @@ public class SocioFormView extends GridPane {
 
         crear.setOnAction(e -> {
             try {
-                  Socio s = new Socio(id.getText(), dni.getText(), nombre.getText(), apellidos.getText(), tel.getText(), email.getText());
-               if (club.insertarSocio(s)) showInfo("Socio insertado correctametne");
+                boolean ok=true;
+                //   ok= club.altaSocio(new Socio(id.getText(), dni.getText(), nombre.getText(), apellidos.getText(), tel.getText(), email.getText()));
+               if (ok) showInfo("Socio insertado correctametne");
                 else showError("Socio no inertado correctamente");
             } catch (Exception ex) {
                 showError(ex.getMessage());
