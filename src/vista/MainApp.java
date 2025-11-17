@@ -25,8 +25,12 @@ public class MainApp extends Application {
         try {
             club = new ClubDeportivo();
             showInfo("Conectado");
+
+            club.cargarSocios();
+            club.cargarPistas();
+            club.cargarReservas();
         } catch (SQLException e) {
-           showError("Error de conexion"+e.getMessage());
+           showError("Error de conexion" + e.getMessage());
         }
 
 

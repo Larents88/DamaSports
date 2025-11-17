@@ -1,32 +1,198 @@
 package servicio;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
-import java.util.ArrayList;
 
 import modelo.*;
 
-public class ClubDeportivo {
-   private Connection conexion;
+import java.io.*;
+import java.sql.*;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
+
+public class ClubDeportivo  {
+
+    //Conexion a la base de datos
+    private Connection conexion;
+    ArrayList<Socio> socios = new ArrayList<>();
+    ArrayList<Pista> pistas = new ArrayList<>();
+    ArrayList<Reserva> reservas = new ArrayList<>();
 
     public ClubDeportivo() throws SQLException {
-        conexion= DriverManager.getConnection("jdbc:mysql://localhost:3307/club_dama",
-                                        "root","alumnoDAM");
+        conexion = DriverManager.getConnection("jdbc:mysql://localhost:3307/club_dama", "root", "alumnoDAM");
     }
 
-    public ArrayList<Socio> getSocios() {
-        ArrayList<Socio> socios = new ArrayList<>();
-        return socios;
+    /**
+     * Metodo que cargalos datos de socios de la base de datos
+     *
+     * @author Hugo
+     */
+
+    public void cargarSocios() throws SQLException {
+        String consulta = "select * from socios";
+        PreparedStatement pst = conexion.prepareStatement(consulta);
+        ResultSet rs = pst.executeQuery();
+
+        while (rs.next()) {
+            Socio s = new Socio(rs.getString(1), rs.getString(2), rs.getString(3),
+                    rs.getString(4), rs.getString(5), rs.getString(6));
+            socios.add(s);
+        }
+
     }
 
-    public ArrayList<Pista> getPistas() {
-        ArrayList<Pista> pistas = new ArrayList<>();
-        return pistas;
+    /**
+     * Metodo que cargalos datos de pistas de la base de datos
+     *
+     * @author Hugo
+     */
+
+    public void cargarPistas() throws SQLException {
+        String consulta = "select * from pistas";
+        PreparedStatement pst = conexion.prepareStatement(consulta);
+        ResultSet rs = pst.executeQuery();
+
+        while (rs.next()) {
+            Pista p = new Pista(rs.getString(1), rs.getString(2), rs.getString(3),
+                    rs.getBoolean(4));
+            pistas.add(p);
+        }
     }
 
-    public ArrayList<Reserva> getReservas() {
-        ArrayList<Reserva> reservas = new ArrayList<>();
-        return reservas;
+    /**
+     * Metodo que cargalos datos de reservas de la base de datos
+     *
+     * @author Hugo
+     */
+
+    public void cargarReservas() throws SQLException {
+        String consulta = "select * from socios";
+        PreparedStatement pst = conexion.prepareStatement(consulta);
+        ResultSet rs = pst.executeQuery();
+
+        while (rs.next()) {
+            Reserva r = new Reserva(rs.getString(1), rs.getString(2), rs.getString(3),
+                    rs.getObject(4, LocalDate.class), rs.getObject(5, LocalTime.class), rs.getInt(6), rs.getInt(7));
+            reservas.add(r);
+        }
     }
+
+
+    // ---MÉTODOS DE SOCIO---
+
+    /**
+     * Metodo valida que un ID de socio no exista en el ArrayList de socios
+     *
+     * @param socio
+     * @return false si el ID de socio ya existe
+     * @author Milena
+     */
+    public boolean altaSocio(Socio socio) {
+        for (Socio socio1 : socios) {
+            if (socio1.getIdSocio().equals(socio.getIdSocio())) {
+                return false;
+            }
+        }
+        socios.add(socio);
+        return true;
+    }
+
+    /**
+     * Metodo que busca el socio a bajar por ID y lo guarda en una variable de tipo Socio
+     * Una vez que lo encuentra busca reservas asociadas a ese ID de socio, si hay una reserva
+     * salta una excepcion y si no hay reservas lo elimina
+     *
+     * @param idSocio
+     * @throws IdObligatorioException
+     * @author Milena
+     */
+    public void bajaSocio(String idSocio) {
+        Socio socioABajar = null;
+        for (Socio socio1 : socios) {
+            if (socio1.getIdSocio().equals(idSocio)) {
+                socioABajar = socio1;
+                break;
+            }
+        }
+        if (socioABajar != null) {
+            LocalDate fechaHoy = LocalDate.now();
+            for (Reserva reserva : reservas) {
+                if (reserva.getIdSocio().equals(socioABajar.getIdSocio()) && reserva.getFecha().isAfter(fechaHoy)) {
+                    throw new IdObligatorioException("El socio no se puede dar de baja porque tiene reservas futuras");
+                }
+            }
+            socios.remove(socioABajar);
+        }
+    }
+
+    // --- MÉTODOS DE RESERVA ---
+
+    /**
+     * Metodo para dar de alta una reserva
+     * Verifica que el socio exista, que la pista exista y esté disponible,
+     * y que no haya otra reserva que solape en la misma pista y horario
+     * @param reserva
+     * @return true si la reserva se añade correctamente
+     * @throws IdObligatorioException si el socio o pista no existen, o si hay conflicto de horario
+     * @author Luis
+     */
+    public boolean altaReserva(Reserva reserva) {
+        boolean socioExiste = false;
+        for (Socio socio : socios) {
+            if (socio.getIdSocio().equals(reserva.getIdSocio())) {
+                socioExiste = true;
+                break;
+            }
+        }
+        if (!socioExiste) {
+            throw new IdObligatorioException("No existe un socio con ese ID");
+        }
+
+        Pista pistaEncontrada = null;
+        for (Pista pista : pistas) {
+            if (pista.getIdPista().equals(reserva.getIdPista())) {
+                pistaEncontrada = pista;
+                break;
+            }
+        }
+        if (pistaEncontrada == null) {
+            throw new IdObligatorioException("No existe una pista con ese ID");
+        }
+        if (!pistaEncontrada.isDisponible()) {
+            throw new IdObligatorioException("La pista no está disponible");
+        }
+
+        for (Reserva r : reservas) {
+            if (r.getIdPista().equals(reserva.getIdPista()) && r.getFecha().equals(reserva.getFecha())) {
+                boolean solapa = !(reserva.getHoraInicio().isAfter(r.getHoraFin()) || reserva.getHoraFin().isBefore(r.getHoraInicio()));
+                if (solapa) {
+                    throw new IdObligatorioException("Ya existe una reserva en esa pista en ese horario");
+                }
+            }
+        }
+
+        reservas.add(reserva);
+
+        return true;
+    }
+
+    /**
+     * Metodo para dar de baja una reserva por ID
+     * @param idReserva
+     * @throws IdObligatorioException si la reserva no existe
+     * @author Luis
+     */
+    public void bajaReserva(String idReserva) {
+        Reserva reservaAEliminar = null;
+        for (Reserva reserva : reservas) {
+            if (reserva.getIdReserva().trim().equalsIgnoreCase(idReserva)) {
+                reservaAEliminar = reserva;
+                break;
+            }
+        }
+        if (reservaAEliminar == null) {
+            throw new IdObligatorioException("No existe una reserva con ese ID");
+        }
+        reservas.remove(reservaAEliminar);
+    }
+
 }
