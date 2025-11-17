@@ -23,7 +23,6 @@ public class BajaSocioView extends GridPane {
         //LLamar al método del modelo para dar de baja  a un socio.
         });
     }
-
     private void showError(String msg) {
         Alert a = new Alert(Alert.AlertType.ERROR, msg, ButtonType.OK);
         a.setHeaderText("Error");

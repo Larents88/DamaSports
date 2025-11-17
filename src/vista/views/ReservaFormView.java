@@ -32,7 +32,6 @@ public class ReservaFormView extends GridPane {
         addRow(5, new Label("Duración (min)"), duracion);
         addRow(6, new Label("Precio (€)"), precio);
         add(crear, 1, 7);
-
         crear.setOnAction(e -> {
             try {
                 LocalTime t = LocalTime.parse(hora.getText());

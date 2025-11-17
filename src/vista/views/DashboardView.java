@@ -17,7 +17,6 @@ public class DashboardView extends BorderPane {
         setPadding(new Insets(10));
         Label title = new Label("Resumen");
         setTop(title);
-
         TableView<Socio> tablaSocios = new TableView<>();
         TableColumn<Socio, String> c1 = new TableColumn<>("ID");
         c1.setCellValueFactory(p -> new javafx.beans.property.SimpleStringProperty(p.getValue().getIdSocio()));

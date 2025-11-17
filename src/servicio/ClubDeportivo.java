@@ -224,7 +224,6 @@ public class ClubDeportivo  {
         reservas.add(reserva);
         return true;
     }
-
     /**
      * Metodo para dar de baja una reserva por ID
      * @param idReserva

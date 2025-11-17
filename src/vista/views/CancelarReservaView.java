@@ -27,7 +27,6 @@ public class CancelarReservaView extends GridPane {
             }
         });
     }
-
     private void showError(String msg) {
         Alert a = new Alert(Alert.AlertType.ERROR, msg, ButtonType.OK);
         a.setHeaderText("Error");
