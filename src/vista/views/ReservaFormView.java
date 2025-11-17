@@ -39,11 +39,7 @@ public class ReservaFormView extends GridPane {
 
               Reserva r = new Reserva(id.getText(), idSocio.getValue().getIdSocio(), idPista.getValue().getIdPista(),
                       fecha.getValue(), t, duracion.getValue(), Double.parseDouble(precio.getText()));
-                if (club.insertarReserva(r)) {
-                    showInfo("Reserva insertada correctamente");
-                } else {
-                    showError("Reserva no insertada");
-                }
+           //     boolean ok = club.crearReserva(r);
             } catch (Exception ex) {
                 showError(ex.getMessage());
             }
