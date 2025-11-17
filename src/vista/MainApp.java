@@ -79,15 +79,7 @@ public class MainApp extends Application {
         ver.getItems().addAll(dashboard);
 
         Menu archivo = new Menu("Archivo");
-        MenuItem guardar = new MenuItem("Guardar");
-        guardar.setOnAction(e -> {
-            try {
-            //    LLamo al método del modelo para guardar los datos en fichero
 
-            } catch (Exception ex) {
-                showError("Error guardando: " + ex.getMessage());
-            }
-        });
         MenuItem salir = new MenuItem("Salir");
         salir.setOnAction(e -> {
             try {
@@ -95,7 +87,7 @@ public class MainApp extends Application {
             } catch (Exception ignored) {}
             Platform.exit();
         });
-        archivo.getItems().addAll(guardar, new SeparatorMenuItem(), salir);
+        archivo.getItems().addAll(salir);
 
         mb.getMenus().addAll(archivo, socios, pistas, reservas, ver);
         return mb;
