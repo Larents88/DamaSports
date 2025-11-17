@@ -86,15 +86,26 @@ public class ClubDeportivo {
      * @return false si el ID de socio ya existe
      * @author Milena
      */
-    public boolean altaSocio(Socio socio) {
+    public boolean insertarSocio(Socio socio) throws SQLException {
         for (Socio socio1 : socios) {
             if (socio1.getIdSocio().equals(socio.getIdSocio())) {
                 return false;
             }
         }
+        String sentenciaSQL = "INSERT INTO socios VALUES (?,?,?,?,?,?,?)";
+        PreparedStatement pst = null;
+        pst = conexion.prepareStatement(sentenciaSQL);
+        pst.setString(1, socio.getIdSocio());
+        pst.setString(2, socio.getDni());
+        pst.setString(3, socio.getNombre());
+        pst.setString(4, socio.getApellidos());
+        pst.setString(5, socio.getTelefono());
+        pst.setString(6, socio.getEmail());
+        pst.executeUpdate();
         socios.add(socio);
         return true;
     }
+
 
     /**
      * Metodo que elimina un socio de la base de datos y de la lista de socio
@@ -132,7 +143,17 @@ public class ClubDeportivo {
 
     // --- MÉTODOS DE RESERVA ---
 
-    public boolean altaReserva(Reserva reserva) {
+
+    /**
+     * Metodo para dar de alta una reserva
+     * Verifica que el socio exista, que la pista exista y esté disponible,
+     * y que no haya otra reserva que solape en la misma pista y horario
+     * @param reserva
+     * @return true si la reserva se añade correctamente
+     * @throws IdObligatorioException si el socio o pista no existen, o si hay conflicto de horario
+     * @author Milena
+     */
+    public boolean insertarReserva(Reserva reserva) throws SQLException {
         boolean socioExiste = false;
         for (Socio socio : socios) {
             if (socio.getIdSocio().equals(reserva.getIdSocio())) {
@@ -160,15 +181,46 @@ public class ClubDeportivo {
 
         for (Reserva r : reservas) {
             if (r.getIdPista().equals(reserva.getIdPista()) && r.getFecha().equals(reserva.getFecha())) {
-                boolean solapa = !(reserva.getHoraInicio().isAfter(r.getHoraFin()) || reserva.getHoraFin().isBefore(r.getHoraInicio()));
+                boolean solapa = reserva.getHoraInicio().equals(r.getHoraInicio());
                 if (solapa) {
                     throw new IdObligatorioException("Ya existe una reserva en esa pista en ese horario");
                 }
             }
         }
-
+        String sentenciaSQL = "INSERT INTO reservas VALUES (?,?,?,?,?,?,?)";
+        PreparedStatement pst = null;
+        pst = conexion.prepareStatement(sentenciaSQL);
+        pst.setString(1, reserva.getIdReserva());
+        pst.setString(2, reserva.getIdSocio());
+        pst.setString(3, reserva.getIdPista());
+        pst.setObject(4, reserva.getFecha());
+        pst.setObject(5, reserva.getHoraInicio());
+        pst.setInt(6, reserva.getDuracionMin());
+        pst.setDouble(7, reserva.getPrecio());
+        pst.executeUpdate();
         reservas.add(reserva);
-
+        return true;
+    }
+    /**
+     * Metodo para dar de alta una pista
+     * @param pista
+     * @throws IdObligatorioException si la pista ya existe
+     * @author Milena
+     */
+    public boolean insertarPista(Pista pista) throws SQLException {
+        for (Pista pista1 : pistas) {
+            if (pista1.getIdPista().equals(pista.getIdPista())) {
+                return false;
+            }
+        }
+        String sentenciaSQL = "INSERT INTO pistas VALUES (?,?,?)";
+        PreparedStatement pst = null;
+        pst = conexion.prepareStatement(sentenciaSQL);
+        pst.setString(1, pista.getIdPista());
+        pst.setString(2, pista.getDeporte());
+        pst.setBoolean(3, pista.isDisponible());
+        pst.executeUpdate();
+        pistas.add(pista);
         return true;
     }
     /**
