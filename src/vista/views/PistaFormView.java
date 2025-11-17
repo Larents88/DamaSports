@@ -27,13 +27,8 @@ public class PistaFormView extends GridPane {
 
         crear.setOnAction(e -> {
             try {
+             //   club.altaPista(new Pista(id.getText(), deporte.getText(), descripcion.getText(), disponible.isSelected()));
 
-             Pista p = new Pista(id.getText(), deporte.getText(), descripcion.getText(), disponible.isSelected());
-             if(club.insertarPista(p)) {
-                 showInfo("Pista insertada correctamente");
-             } else {
-                 showError("Pista no insertada");
-             }
             } catch (Exception ex) {
                 showError(ex.getMessage());
             }
