@@ -9,7 +9,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 
-public class ClubDeportivo  {
+public class ClubDeportivo {
 
     //Conexion a la base de datos
     private Connection conexion;
@@ -65,7 +65,7 @@ public class ClubDeportivo  {
      */
 
     public void cargarReservas() throws SQLException {
-        String consulta = "select * from socios";
+        String consulta = "select * from reservas";
         PreparedStatement pst = conexion.prepareStatement(consulta);
         ResultSet rs = pst.executeQuery();
 
@@ -97,44 +97,41 @@ public class ClubDeportivo  {
     }
 
     /**
-     * Metodo que busca el socio a bajar por ID y lo guarda en una variable de tipo Socio
-     * Una vez que lo encuentra busca reservas asociadas a ese ID de socio, si hay una reserva
-     * salta una excepcion y si no hay reservas lo elimina
+     * Metodo que elimina un socio de la base de datos y de la lista de socio
      *
      * @param idSocio
-     * @throws IdObligatorioException
-     * @author Milena
+     * @author Daniel
      */
     public void bajaSocio(String idSocio) {
-        Socio socioABajar = null;
-        for (Socio socio1 : socios) {
-            if (socio1.getIdSocio().equals(idSocio)) {
-                socioABajar = socio1;
-                break;
+        String delete = "DELETE * FROM socios WHERE id_socio = idSocio";
+        PreparedStatement sentencia = null;
+
+        //una vez que elimines de la base de datos el socio, elimino de la lista de socio
+        for (Reserva reserva : reservas) {
+            if (reserva.getIdSocio().equals(idSocio)) {
+                socios.remove(reserva);
             }
         }
-        if (socioABajar != null) {
-            LocalDate fechaHoy = LocalDate.now();
-            for (Reserva reserva : reservas) {
-                if (reserva.getIdSocio().equals(socioABajar.getIdSocio()) && reserva.getFecha().isAfter(fechaHoy)) {
-                    throw new IdObligatorioException("El socio no se puede dar de baja porque tiene reservas futuras");
+
+        try {
+            sentencia = conexion.prepareStatement(delete);
+            sentencia.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            if (sentencia != null)
+                try {
+                    sentencia.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
                 }
-            }
-            socios.remove(socioABajar);
         }
+
+
     }
 
     // --- MÉTODOS DE RESERVA ---
 
-    /**
-     * Metodo para dar de alta una reserva
-     * Verifica que el socio exista, que la pista exista y esté disponible,
-     * y que no haya otra reserva que solape en la misma pista y horario
-     * @param reserva
-     * @return true si la reserva se añade correctamente
-     * @throws IdObligatorioException si el socio o pista no existen, o si hay conflicto de horario
-     * @author Luis
-     */
     public boolean altaReserva(Reserva reserva) {
         boolean socioExiste = false;
         for (Socio socio : socios) {
@@ -176,23 +173,37 @@ public class ClubDeportivo  {
     }
 
     /**
-     * Metodo para dar de baja una reserva por ID
+     * Metodo que elimina una reserva de la base de datos y de la lista de reservas
+     *
      * @param idReserva
-     * @throws IdObligatorioException si la reserva no existe
-     * @author Luis
+     * @author Daniel
      */
+
     public void bajaReserva(String idReserva) {
-        Reserva reservaAEliminar = null;
+        String delete = "DELETE * FROM socios WHERE id_reserva = idReserva";
+        PreparedStatement sentencia = null;
+
+        //una vez que elimines de la base de datos la reserva, elimino de la lista de reservas
         for (Reserva reserva : reservas) {
-            if (reserva.getIdReserva().trim().equalsIgnoreCase(idReserva)) {
-                reservaAEliminar = reserva;
-                break;
+            if (reserva.getIdSocio().equals(idReserva)) {
+                socios.remove(reserva);
             }
         }
-        if (reservaAEliminar == null) {
-            throw new IdObligatorioException("No existe una reserva con ese ID");
+
+        try {
+            sentencia = conexion.prepareStatement(delete);
+            sentencia.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            if (sentencia != null)
+                try {
+                    sentencia.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
         }
-        reservas.remove(reservaAEliminar);
+
     }
 
 }
