@@ -89,52 +89,52 @@ public class ClubDeportivo  {
 
 
     /**
-     * Metodo para dar de alta una pista
-     * @param pista
-     * @throws IdObligatorioException si la pista ya existe
+     * Metodo para dar de alta una p
+     * @param p
+     * @throws IdObligatorioException si la p ya existe
      * @author Milena
      */
-    public boolean insertarPista(Pista pista) throws SQLException {
-        for (Pista pista1 : pistas) {
-            if (pista1.getIdPista().equals(pista.getIdPista())) {
+    public boolean insertarPista(Pista p) throws SQLException {
+        for (Pista pista : pistas) {
+            if (pista.getIdPista().equals(p.getIdPista())) {
                 return false;
             }
         }
         String sentenciaSQL = "INSERT INTO pistas VALUES (?,?,?)";
         PreparedStatement pst = null;
         pst = conexion.prepareStatement(sentenciaSQL);
-        pst.setString(1, pista.getIdPista());
-        pst.setString(2, pista.getDeporte());
-        pst.setBoolean(3, pista.isDisponible());
+        pst.setString(1, p.getIdPista());
+        pst.setString(2, p.getDeporte());
+        pst.setBoolean(3, p.isDisponible());
         pst.executeUpdate();
-        pistas.add(pista);
+        pistas.add(p);
         return true;
     }
 
     /**
-     * Metodo valida que un ID de socio no exista en el ArrayList de socios
+     * Metodo valida que un ID de s no exista en el ArrayList de socios
      *
-     * @param socio
-     * @return false si el ID de socio ya existe
+     * @param s
+     * @return false si el ID de s ya existe
      * @author Milena
      */
-    public boolean insertarSocio(Socio socio) throws SQLException {
-        for (Socio socio1 : socios) {
-            if (socio1.getIdSocio().equals(socio.getIdSocio())) {
+    public boolean insertarSocio(Socio s) throws SQLException {
+        for (Socio socio : socios) {
+            if (socio.getIdSocio().equals(s.getIdSocio())) {
                 return false;
             }
         }
         String sentenciaSQL = "INSERT INTO socios VALUES (?,?,?,?,?,?,?)";
         PreparedStatement pst = null;
         pst = conexion.prepareStatement(sentenciaSQL);
-        pst.setString(1, socio.getIdSocio());
-        pst.setString(2, socio.getDni());
-        pst.setString(3, socio.getNombre());
-        pst.setString(4, socio.getApellidos());
-        pst.setString(5, socio.getTelefono());
-        pst.setString(6, socio.getEmail());
+        pst.setString(1, s.getIdSocio());
+        pst.setString(2, s.getDni());
+        pst.setString(3, s.getNombre());
+        pst.setString(4, s.getApellidos());
+        pst.setString(5, s.getTelefono());
+        pst.setString(6, s.getEmail());
         pst.executeUpdate();
-        socios.add(socio);
+        socios.add(s);
         return true;
     }
 
@@ -149,9 +149,9 @@ public class ClubDeportivo  {
      */
     public void bajaSocio(String idSocio) {
         Socio socioABajar = null;
-        for (Socio socio1 : socios) {
-            if (socio1.getIdSocio().equals(idSocio)) {
-                socioABajar = socio1;
+        for (Socio socio : socios) {
+            if (socio.getIdSocio().equals(idSocio)) {
+                socioABajar = socio;
                 break;
             }
         }
