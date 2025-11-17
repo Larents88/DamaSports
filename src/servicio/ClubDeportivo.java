@@ -18,11 +18,13 @@ public class ClubDeportivo {
     ArrayList<Reserva> reservas = new ArrayList<>();
 
     public ClubDeportivo() throws SQLException {
+
+        //Conexión para Hugo
         conexion = DriverManager.getConnection("jdbc:mysql://localhost:3307/club_dama", "root", "alumnoDAM");
     }
 
     /**
-     * Metodo que cargalos datos de socios de la base de datos
+     * Metodo que carga los datos de socios de la base de datos
      *
      * @author Hugo
      */
@@ -41,7 +43,7 @@ public class ClubDeportivo {
     }
 
     /**
-     * Metodo que cargalos datos de pistas de la base de datos
+     * Metodo que carga los datos de pistas de la base de datos
      *
      * @author Hugo
      */
@@ -59,7 +61,7 @@ public class ClubDeportivo {
     }
 
     /**
-     * Metodo que cargalos datos de reservas de la base de datos
+     * Metodo que carga los datos de reservas de la base de datos
      *
      * @author Hugo
      */
