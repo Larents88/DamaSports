@@ -82,9 +82,11 @@ public class ClubDeportivo  {
      * @throws IdObligatorioException si la pista ya existe
      * @author Milena
      */
-    public void insertarPista(Pista pista) throws SQLException {
-        if (pistas.contains(pista)) {
-            throw new IdObligatorioException("La pista ya existe");
+    public boolean insertarPista(Pista pista) throws SQLException {
+        for (Pista pista1 : pistas) {
+            if (pista1.getIdPista().equals(pista.getIdPista())) {
+                return false;
+            }
         }
         String sentenciaSQL = "INSERT INTO pistas VALUES (?,?,?)";
         PreparedStatement pst = null;
@@ -94,7 +96,7 @@ public class ClubDeportivo  {
         pst.setBoolean(3, pista.isDisponible());
         pst.executeUpdate();
         pistas.add(pista);
-        System.out.println("La pista fue añadida");
+        return true;
     }
 
     /**
