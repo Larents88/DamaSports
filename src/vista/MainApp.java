@@ -72,7 +72,13 @@ public class MainApp extends Application {
         MenuItem crearReserva = new MenuItem("Crear reserva");
         crearReserva.setOnAction(e -> root.setCenter(new ReservaFormView(club)));
         MenuItem cancelarReserva = new MenuItem("Cancelar reserva");
-        cancelarReserva.setOnAction(e -> root.setCenter(new CancelarReservaView(club)));
+        cancelarReserva.setOnAction(e -> {
+            try {
+                root.setCenter(new CancelarReservaView(club));
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
+        });
         reservas.getItems().addAll(crearReserva, cancelarReserva);
 
         Menu ver = new Menu("Ver");

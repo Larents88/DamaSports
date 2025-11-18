@@ -6,15 +6,19 @@ import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 
+import java.sql.SQLException;
 import java.util.function.Consumer;
 
 public class BajaSocioView extends GridPane {
-    public BajaSocioView(ClubDeportivo club) {
+    public BajaSocioView(ClubDeportivo club) throws SQLException {
         setPadding(new Insets(12));
         setHgap(8); setVgap(8);
 
-        ComboBox<Socio> id = new ComboBox<>();
+        ComboBox<String> id = new ComboBox<>();
         Button baja = new Button("Dar de baja");
+
+        //llamada al metodo del modelo para cargar los socios en el combobox
+        id.getItems().addAll(club.cargarSociosCombobox());
 
         addRow(0, new Label("Socio"), id);
         add(baja, 1, 1);
