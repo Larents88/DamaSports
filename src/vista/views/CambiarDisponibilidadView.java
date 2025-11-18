@@ -1,9 +1,9 @@
 package vista.views;
 
 import servicio.ClubDeportivo;
-import modelo.*;
+import modelo.;
 import javafx.geometry.Insets;
-import javafx.scene.control.*;
+import javafx.scene.control.;
 import javafx.scene.layout.GridPane;
 
 import java.sql.*;
@@ -28,8 +28,8 @@ public class CambiarDisponibilidadView extends GridPane {
         cambiar.setOnAction(e -> {
             try {
 
-            club.cambiarDisponibilidadPista(id.getValue(), disponible.isSelected());
-            showInfo("Disponibilidad actualizada correctamente");
+                club.cambiarDisponibilidadPista(id.getValue(), disponible.isSelected());
+                showInfo("Disponibilidad actualizada correctamente");
 
             } catch (Exception ex) {
                 showError(ex.getMessage());
