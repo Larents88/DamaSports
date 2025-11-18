@@ -34,7 +34,7 @@ public class SocioFormView extends GridPane {
             try {
                   Socio s = new Socio(id.getText(), dni.getText(), nombre.getText(), apellidos.getText(), tel.getText(), email.getText());
                if (club.insertarSocio(s)) showInfo("Socio insertado correctametne");
-                else showError("Socio no insertado");
+                else showError("Socio no insertado correctamente. Asegúrese de que el ID no está repetido");
             } catch (Exception ex) {
                 showError(ex.getMessage());
             }

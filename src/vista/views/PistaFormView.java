@@ -31,7 +31,7 @@ public class PistaFormView extends GridPane {
              if(club.insertarPista(p)) {
                  showInfo("Pista insertada correctamente");
              } else {
-                 showError("Pista no insertada");
+                 showError("Pista no insertada correctamente. Asegúrese de que el ID no está repetido");
              }
             } catch (Exception ex) {
                 showError(ex.getMessage());
