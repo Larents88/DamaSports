@@ -3,7 +3,6 @@ package servicio;
 
 import modelo.*;
 
-import java.io.*;
 import java.sql.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -13,21 +12,27 @@ public class ClubDeportivo {
 
     //Conexion a la base de datos
     private Connection conexion;
+
+    //Estos arryaLists hay que borrarlos
     ArrayList<Socio> socios = new ArrayList<>();
     ArrayList<Pista> pistas = new ArrayList<>();
     ArrayList<Reserva> reservas = new ArrayList<>();
 
     public ClubDeportivo() throws SQLException {
+
+        //Conexión para Hugo
         conexion = DriverManager.getConnection("jdbc:mysql://localhost:3307/club_dama", "root", "alumnoDAM");
     }
 
     /**
-     * Metodo que cargalos datos de socios de la base de datos
+     * Metodo que carga los datos de socios de la base de datos
      *
      * @author Hugo
      */
 
-    public void cargarSocios() throws SQLException {
+    public ArrayList<Socio> cargarSocios() throws SQLException {
+
+        ArrayList<Socio> socios = new ArrayList<>();
         String consulta = "select * from socios";
         PreparedStatement pst = conexion.prepareStatement(consulta);
         ResultSet rs = pst.executeQuery();
@@ -38,15 +43,18 @@ public class ClubDeportivo {
             socios.add(s);
         }
 
+        return socios;
     }
 
     /**
-     * Metodo que cargalos datos de pistas de la base de datos
+     * Metodo que carga los datos de pistas de la base de datos
      *
      * @author Hugo
      */
 
-    public void cargarPistas() throws SQLException {
+    public ArrayList<Pista> cargarPistas() throws SQLException {
+
+        ArrayList<Pista> pistas = new ArrayList<>();
         String consulta = "select * from pistas";
         PreparedStatement pst = conexion.prepareStatement(consulta);
         ResultSet rs = pst.executeQuery();
@@ -56,15 +64,17 @@ public class ClubDeportivo {
                     rs.getBoolean(4));
             pistas.add(p);
         }
+        return pistas;
     }
 
     /**
-     * Metodo que cargalos datos de reservas de la base de datos
+     * Metodo que carga los datos de reservas de la base de datos
      *
      * @author Hugo
      */
 
-    public void cargarReservas() throws SQLException {
+    public ArrayList<Reserva> cargarReservas() throws SQLException {
+        ArrayList<Reserva> reservas = new ArrayList<>();
         String consulta = "select * from reservas";
         PreparedStatement pst = conexion.prepareStatement(consulta);
         ResultSet rs = pst.executeQuery();
@@ -74,6 +84,7 @@ public class ClubDeportivo {
                     rs.getObject(4, LocalDate.class), rs.getObject(5, LocalTime.class), rs.getInt(6), rs.getInt(7));
             reservas.add(r);
         }
+        return reservas;
     }
 
 
@@ -86,23 +97,23 @@ public class ClubDeportivo {
      * @return false si el ID de socio ya existe
      * @author Milena
      */
-    public boolean insertarSocio(Socio socio) throws SQLException {
-        for (Socio socio1 : socios) {
-            if (socio1.getIdSocio().equals(socio.getIdSocio())) {
+    public boolean insertarSocio(Socio s) throws SQLException {
+        for (Socio socio : socios) {
+            if (s.getIdSocio().equals(socio.getIdSocio())) {
                 return false;
             }
         }
         String sentenciaSQL = "INSERT INTO socios VALUES (?,?,?,?,?,?,?)";
         PreparedStatement pst = null;
         pst = conexion.prepareStatement(sentenciaSQL);
-        pst.setString(1, socio.getIdSocio());
-        pst.setString(2, socio.getDni());
-        pst.setString(3, socio.getNombre());
-        pst.setString(4, socio.getApellidos());
-        pst.setString(5, socio.getTelefono());
-        pst.setString(6, socio.getEmail());
+        pst.setString(1, s.getIdSocio());
+        pst.setString(2, s.getDni());
+        pst.setString(3, s.getNombre());
+        pst.setString(4, s.getApellidos());
+        pst.setString(5, s.getTelefono());
+        pst.setString(6, s.getEmail());
         pst.executeUpdate();
-        socios.add(socio);
+        socios.add(s);
         return true;
     }
 
@@ -207,20 +218,20 @@ public class ClubDeportivo {
      * @throws IdObligatorioException si la pista ya existe
      * @author Milena
      */
-    public boolean insertarPista(Pista pista) throws SQLException {
-        for (Pista pista1 : pistas) {
-            if (pista1.getIdPista().equals(pista.getIdPista())) {
+    public boolean insertarPista(Pista p) throws SQLException {
+        for (Pista pista : pistas) {
+            if (p.getIdPista().equals(pista.getIdPista())) {
                 return false;
             }
         }
         String sentenciaSQL = "INSERT INTO pistas VALUES (?,?,?)";
         PreparedStatement pst = null;
         pst = conexion.prepareStatement(sentenciaSQL);
-        pst.setString(1, pista.getIdPista());
-        pst.setString(2, pista.getDeporte());
-        pst.setBoolean(3, pista.isDisponible());
+        pst.setString(1, p.getIdPista());
+        pst.setString(2, p.getDeporte());
+        pst.setBoolean(3, p.isDisponible());
         pst.executeUpdate();
-        pistas.add(pista);
+        pistas.add(p);
         return true;
     }
     /**
