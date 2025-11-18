@@ -1,9 +1,9 @@
 package vista.views;
 
 import servicio.ClubDeportivo;
-import modelo.;
+import modelo.*;
 import javafx.geometry.Insets;
-import javafx.scene.control.;
+import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 
 import java.sql.*;
