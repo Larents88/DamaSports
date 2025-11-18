@@ -13,15 +13,12 @@ public class ClubDeportivo {
     //Conexion a la base de datos
     private Connection conexion;
 
-    //Estos arryaLists hay que borrarlos
-    ArrayList<Socio> socios = new ArrayList<>();
-    ArrayList<Pista> pistas = new ArrayList<>();
-    ArrayList<Reserva> reservas = new ArrayList<>();
-
     public ClubDeportivo() throws SQLException {
 
         //Conexión para Hugo
         conexion = DriverManager.getConnection("jdbc:mysql://localhost:3307/club_dama", "root", "alumnoDAM");
+        //Conexion para Daniel
+        //conexion = DriverManager.getConnection("jdbc:mysql://localhost:3307/club_dama", "root", "1234");
     }
 
     /**
