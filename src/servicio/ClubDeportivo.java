@@ -236,10 +236,7 @@ public class ClubDeportivo {
         while (rs.next()) {
             reservas.add(rs.getString(1));
         }
-
-
         return reservas;
-
     }
 
     public ArrayList<String> cargarSociosCombobox() throws SQLException {
@@ -252,9 +249,6 @@ public class ClubDeportivo {
         while (rs.next()) {
             socios.add(rs.getString(1));
         }
-
-
         return socios;
-
     }
 }
