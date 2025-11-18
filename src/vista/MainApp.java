@@ -39,7 +39,11 @@ public class MainApp extends Application {
         root.setBottom(status);
 
         // Vista por defecto
-        root.setCenter(new DashboardView(club));
+        try {
+            root.setCenter(new DashboardView(club));
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
 
         Scene scene = new Scene(root, 960, 640);
         stage.setTitle("Club DAMA Sports");
@@ -73,7 +77,13 @@ public class MainApp extends Application {
 
         Menu ver = new Menu("Ver");
         MenuItem dashboard = new MenuItem("Dashboard");
-        dashboard.setOnAction(e -> root.setCenter(new DashboardView(club)));
+        dashboard.setOnAction(e -> {
+            try {
+                root.setCenter(new DashboardView(club));
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
+        });
         ver.getItems().addAll(dashboard);
 
         Menu archivo = new Menu("Archivo");
