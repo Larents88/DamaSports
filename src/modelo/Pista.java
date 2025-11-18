@@ -40,7 +40,4 @@ public class Pista {
         return disponible;
     }
 
-    public void setDisponible(boolean disponible) {
-        this.disponible = disponible;
-    }
 }
