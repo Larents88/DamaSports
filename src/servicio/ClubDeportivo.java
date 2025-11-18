@@ -13,10 +13,10 @@ public class ClubDeportivo {
     //Conexion a la base de datos
     private Connection conexion;
 
-    //Estos arryaLists hay que borrarlos
+    //TODO ELIMINAR ESTO
     ArrayList<Socio> socios = new ArrayList<>();
-    ArrayList<Pista> pistas = new ArrayList<>();
     ArrayList<Reserva> reservas = new ArrayList<>();
+    ArrayList<Pista> pistas = new ArrayList<>();
 
     public ClubDeportivo() throws SQLException {
 
@@ -110,13 +110,16 @@ public class ClubDeportivo {
     /**
      * Metodo valida que un ID de socio no exista en el ArrayList de socios
      *
-     * @param socio
+     * @param s
      * @return false si el ID de socio ya existe
      * @author Milena
      */
     public boolean insertarSocio(Socio s) throws SQLException {
-        for (Socio socio : socios) {
-            if (s.getIdSocio().equals(socio.getIdSocio())) {
+        String sentencia1 = "SELECT * FROM socios WHERE id_socio = ?";
+        PreparedStatement pst1 = conexion.prepareStatement(sentencia1);
+        ResultSet rs1 = pst1.executeQuery();
+        while (rs1.next()) {
+            if (rs1.getString(1).equals(s.getIdSocio())) {
                 return false;
             }
         }
@@ -130,7 +133,6 @@ public class ClubDeportivo {
         pst.setString(5, s.getTelefono());
         pst.setString(6, s.getEmail());
         pst.executeUpdate();
-        socios.add(s);
         return true;
     }
 
@@ -183,23 +185,29 @@ public class ClubDeportivo {
      */
     public boolean insertarReserva(Reserva reserva) throws SQLException {
         boolean socioExiste = false;
-        for (Socio socio : socios) {
-            if (socio.getIdSocio().equals(reserva.getIdSocio())) {
+        String sentencia1 = "SELECT * FROM socios WHERE id_socio = ?";
+        PreparedStatement pst1 = conexion.prepareStatement(sentencia1);
+        ResultSet rs1 = pst1.executeQuery();
+        while (rs1.next()) {
+            if (rs1.getString(1).equals(reserva.getIdSocio())) {
                 socioExiste = true;
-                break;
             }
         }
+
         if (!socioExiste) {
             throw new IdObligatorioException("No existe un socio con ese ID");
         }
 
         Pista pistaEncontrada = null;
-        for (Pista pista : pistas) {
-            if (pista.getIdPista().equals(reserva.getIdPista())) {
-                pistaEncontrada = pista;
-                break;
+        String sentencia2 = "SELECT * FROM pistas WHERE id_pista = ?";
+        PreparedStatement pst2 = conexion.prepareStatement(sentencia2);
+        ResultSet rs2 = pst2.executeQuery();
+        while (rs2.next()) {
+            if (rs2.getString(1).equals(reserva.getIdPista())) {
+                pistaEncontrada = new Pista(rs2.getString(1), rs2.getString(2), rs2.getString(3), rs2.getBoolean(4));
             }
         }
+
         if (pistaEncontrada == null) {
             throw new IdObligatorioException("No existe una pista con ese ID");
         }
@@ -207,12 +215,12 @@ public class ClubDeportivo {
             throw new IdObligatorioException("La pista no está disponible");
         }
 
-        for (Reserva r : reservas) {
-            if (r.getIdPista().equals(reserva.getIdPista()) && r.getFecha().equals(reserva.getFecha())) {
-                boolean solapa = reserva.getHoraInicio().equals(r.getHoraInicio());
-                if (solapa) {
-                    throw new IdObligatorioException("Ya existe una reserva en esa pista en ese horario");
-                }
+        String sentencia3 = "SELECT * FROM reservas WHERE id_socio = ? AND id_pista = ? AND fecha = ? AND hora_inicio = ?";
+        PreparedStatement pst3 = conexion.prepareStatement(sentencia3);
+        ResultSet rs3 = pst3.executeQuery();
+        while (rs3.next()) {
+            if (rs3.getString(1).equals(reserva.getIdSocio()) && rs3.getString(2).equals(reserva.getIdPista()) && rs3.getObject(3).equals(reserva.getFecha()) && rs3.getObject(4).equals(reserva.getHoraInicio())) {
+                throw new IdObligatorioException("Ya existe una reserva en esa pista en ese horario");
             }
         }
 
@@ -227,21 +235,24 @@ public class ClubDeportivo {
         pst.setInt(6, reserva.getDuracionMin());
         pst.setDouble(7, reserva.getPrecio());
         pst.executeUpdate();
-        reservas.add(reserva);
         return true;
     }
     /**
      * Metodo para dar de alta una pista
-     * @param pista
+     * @param p
      * @throws IdObligatorioException si la pista ya existe
      * @author Milena
      */
     public boolean insertarPista(Pista p) throws SQLException {
-        for (Pista pista : pistas) {
-            if (p.getIdPista().equals(pista.getIdPista())) {
-                return false;
+        String sentencia1 = "SELECT * FROM pistas WHERE id_pista = ?";
+        PreparedStatement pst1 = conexion.prepareStatement(sentencia1);
+        ResultSet rs1 = pst1.executeQuery();
+        while (rs1.next()) {
+            if (rs1.getString(1).equals(p.getIdPista())) {
+                throw new IdObligatorioException("Ya existe una pista con ese ID");
             }
         }
+
         String sentenciaSQL = "INSERT INTO pistas VALUES (?,?,?)";
         PreparedStatement pst = null;
         pst = conexion.prepareStatement(sentenciaSQL);
@@ -249,7 +260,6 @@ public class ClubDeportivo {
         pst.setString(2, p.getDeporte());
         pst.setBoolean(3, p.isDisponible());
         pst.executeUpdate();
-        pistas.add(p);
         return true;
     }
     /**
