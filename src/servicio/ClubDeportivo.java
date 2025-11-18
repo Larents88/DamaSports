@@ -88,6 +88,23 @@ public class ClubDeportivo {
     }
 
 
+    /**
+     * Metodo que carga los id de pistas de la base de datos en el Combobox
+     *
+     * @author Hugo
+     */
+    public ArrayList<String> cargarPistasCombobox() throws SQLException {
+        ArrayList<String> id = new ArrayList<>();
+        String consulta = "SELECT id_pista FROM pistas";
+        PreparedStatement pst = conexion.prepareStatement(consulta);
+        ResultSet rs = pst.executeQuery();
+
+        while (rs.next()) {
+            id.add(rs.getString("id_pista"));
+        }
+        return id;
+    }
+
     // ---MÉTODOS DE SOCIO---
 
     /**
@@ -198,6 +215,7 @@ public class ClubDeportivo {
                 }
             }
         }
+
         String sentenciaSQL = "INSERT INTO reservas VALUES (?,?,?,?,?,?,?)";
         PreparedStatement pst = null;
         pst = conexion.prepareStatement(sentenciaSQL);
@@ -264,6 +282,32 @@ public class ClubDeportivo {
                 } catch (SQLException e) {
                     e.printStackTrace();
                 }
+        }
+
+
+
+    }
+
+
+
+    public void cambiarDisponibilidadPista(String idPista, Boolean seleccionado) throws SQLException {
+
+        if (seleccionado) {
+
+            String update = "UPDATE pistas SET disponible = ? WHERE id_pista = ?";
+            PreparedStatement pst2 = conexion.prepareStatement(update);
+            pst2.setInt(1,1);
+            pst2.setString(2,idPista);
+            pst2.executeUpdate();
+
+        }
+
+        if (!seleccionado) {
+            String update = "UPDATE pistas SET disponible = ? WHERE id_pista = ?";
+            PreparedStatement pst2 = conexion.prepareStatement(update);
+            pst2.setInt (1,0);
+            pst2.setString(2,idPista);
+            pst2.executeUpdate();
         }
 
     }
