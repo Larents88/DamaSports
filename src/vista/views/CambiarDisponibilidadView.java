@@ -28,8 +28,11 @@ public class CambiarDisponibilidadView extends GridPane {
         cambiar.setOnAction(e -> {
             try {
 
-                club.cambiarDisponibilidadPista(id.getValue(), disponible.isSelected());
-                showInfo("Disponibilidad actualizada correctamente");
+                if (club.cambiarDisponibilidadPista(id.getValue(), disponible.isSelected())) {
+                    showInfo("Disponibilidad actualizada correctamente");
+                } else {
+                    showError("No ha seleccionado ninguna pista");
+                }
 
             } catch (Exception ex) {
                 showError(ex.getMessage());

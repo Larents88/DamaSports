@@ -26,7 +26,12 @@ public class CancelarReservaView extends GridPane {
 
         cancelar.setOnAction(e -> {
             try {
-                //      club.cancelarReserva(id.getValue());
+
+                if (club.cancelarReserva(id.getValue())) {
+                    showInfo("Reserva cancelada con éxito");
+                } else {
+                    showError("No ha seleccionado ninguna reserva");
+                }
 
             } catch (Exception ex) {
                 showError(ex.getMessage());

@@ -25,8 +25,14 @@ public class BajaSocioView extends GridPane {
 
         baja.setOnAction(e -> {
             try {
-                club.bajaSocio(id.getValue());
-                showInfo("Socio dado de baja con éxito");
+                if (club.bajaSocio(id.getValue()).equals("Baja validada")) {
+                    showInfo("Socio dado de baja con éxito");
+                } else if (club.bajaSocio(id.getValue()).equals("Socio con reservas activas")) {
+                    showError("El socio no se ha podido dar de baja. Comprueba que no está asignado a ninguna reserva");
+                } else if (club.bajaSocio(id.getValue()).equals("Socio no seleccionado")) {
+                    showError("No ha seleccionado ningún socio");
+                }
+
             } catch (SQLException ex) {
                 throw new RuntimeException(ex);
             }

@@ -43,11 +43,19 @@ public class ReservaFormView extends GridPane {
 
               Reserva r = new Reserva(id.getText(), idSocio.getValue(), idPista.getValue(),
                       fecha.getValue(), t, duracion.getValue(), Double.parseDouble(precio.getText()));
-                if (club.insertarReserva(r)) {
-                    showInfo("Reserva insertada correctamente");
-                } else {
-                    showError("Reserva no insertada correctamente. Asegúrese de que el ID no está repetido");
-                }
+
+              if (club.insertarReserva(r).equals("Reserva validada")) {
+                  showInfo("Reserva insertada correctamente");
+              } else if (club.insertarReserva(r).equals("Id Existente")) {
+                  showError("Reserva no insertada correctamente. Asegúrese de que el ID no está repetido");
+              } else if (club.insertarReserva(r).equals("Fecha anterior")) {
+                  showError("Reserva no insertada correctamente. La fecha de reserva introducida es anterior a la actual");
+              } else  if (club.insertarReserva(r).equals("Pista no disponible")) {
+                  showError("Reserva no insertada correctamente. La pista seleccionada no está disponible en este momento");
+              } else if (club.insertarReserva(r).equals("Fecha de pista no válida")) {
+                  showError("Reserva no insertada correctamente. Esta pista ya está asignada a otra reserva en este momento");
+              }
+
             } catch (Exception ex) {
                 showError(ex.getMessage());
             }
