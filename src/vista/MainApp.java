@@ -57,7 +57,13 @@ public class MainApp extends Application {
         MenuItem altaSocio = new MenuItem("Alta socio");
         altaSocio.setOnAction(e -> root.setCenter(new SocioFormView(club)));
         MenuItem bajaSocio = new MenuItem("Baja socio");
-        bajaSocio.setOnAction(e -> root.setCenter(new BajaSocioView(club)));
+        bajaSocio.setOnAction(e -> {
+            try {
+                root.setCenter(new BajaSocioView(club));
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
+        });
         socios.getItems().addAll(altaSocio, bajaSocio);
 
         Menu pistas = new Menu("Pistas");
@@ -75,7 +81,13 @@ public class MainApp extends Application {
 
         Menu reservas = new Menu("Reservas");
         MenuItem crearReserva = new MenuItem("Crear reserva");
-        crearReserva.setOnAction(e -> root.setCenter(new ReservaFormView(club)));
+        crearReserva.setOnAction(e -> {
+            try {
+                root.setCenter(new ReservaFormView(club));
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
+        });
         MenuItem cancelarReserva = new MenuItem("Cancelar reserva");
         cancelarReserva.setOnAction(e -> {
             try {
