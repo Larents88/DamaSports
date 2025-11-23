@@ -20,6 +20,9 @@ public class ClubDeportivo {
         conexion = DriverManager.getConnection("jdbc:mysql://localhost:3307/club_dama", "root", "alumnoDAM");
         //Conexion para Daniel
         //conexion = DriverManager.getConnection("jdbc:mysql://localhost:3307/club_dama", "root", "1234");
+        //Conexion para Milena
+        //conexion = DriverManager.getConnection("jdbc:mysql://localhost:3307/club_dama", "root", "04112023");
+
     }
 
     /**
@@ -181,7 +184,7 @@ public class ClubDeportivo {
 
         while (rs3.next()) {
 
-            LocalDate fecha =  rs3.getObject("fecha", LocalDate.class);
+            LocalDate fecha = rs3.getObject("fecha", LocalDate.class);
 
             if (!reserva.getFecha().isAfter(fecha)) {
                 return "Fecha de pista no válida";
@@ -190,183 +193,183 @@ public class ClubDeportivo {
         }
 
 
-            String sentenciaSQL = "INSERT INTO reservas VALUES (?,?,?,?,?,?,?)";
-            PreparedStatement pst4 = conexion.prepareStatement(sentenciaSQL);
-            pst4.setString(1, reserva.getIdReserva());
-            pst4.setString(2, reserva.getIdSocio());
-            pst4.setString(3, reserva.getIdPista());
-            pst4.setObject(4, reserva.getFecha());
-            pst4.setObject(5, reserva.getHoraInicio());
-            pst4.setInt(6, reserva.getDuracionMin());
-            pst4.setDouble(7, reserva.getPrecio());
-            pst4.executeUpdate();
+        String sentenciaSQL = "INSERT INTO reservas VALUES (?,?,?,?,?,?,?)";
+        PreparedStatement pst4 = conexion.prepareStatement(sentenciaSQL);
+        pst4.setString(1, reserva.getIdReserva());
+        pst4.setString(2, reserva.getIdSocio());
+        pst4.setString(3, reserva.getIdPista());
+        pst4.setObject(4, reserva.getFecha());
+        pst4.setObject(5, reserva.getHoraInicio());
+        pst4.setInt(6, reserva.getDuracionMin());
+        pst4.setDouble(7, reserva.getPrecio());
+        pst4.executeUpdate();
 
-            return "Reserva validada";
+        return "Reserva validada";
     }
 
-        /**
-         * Metodo para dar de alta una pista
-         *
-         * @throws IdObligatorioException si la pista ya existe
-         * @author Milena
-         */
-        public boolean insertarPista (Pista p) throws SQLException {
+    /**
+     * Metodo para dar de alta una pista
+     *
+     * @throws IdObligatorioException si la pista ya existe
+     * @author Milena
+     */
+    public boolean insertarPista(Pista p) throws SQLException {
 
-            boolean altaValido = true;
+        boolean altaValido = true;
 
-            String comprobacionId = "SELECT * FROM pistas where id_pista = ?";
-            PreparedStatement pst1 = conexion.prepareStatement(comprobacionId);
-            pst1.setString(1, p.getIdPista());
-            ResultSet rs = pst1.executeQuery();
+        String comprobacionId = "SELECT * FROM pistas where id_pista = ?";
+        PreparedStatement pst1 = conexion.prepareStatement(comprobacionId);
+        pst1.setString(1, p.getIdPista());
+        ResultSet rs = pst1.executeQuery();
 
-            if (rs.next()) {
-                //Si al menos me devuelve una fila, significa que ya existe una pista asigando a ese ID, por tanto, el registro no es válido
-                altaValido = false;
-                return altaValido;
-            }
-
-                String sentenciaSQL = "INSERT INTO pistas VALUES (?,?,?,?)";
-                PreparedStatement pst2 = null;
-                pst2 = conexion.prepareStatement(sentenciaSQL);
-                pst2.setString(1, p.getIdPista());
-                pst2.setString(2, p.getDeporte());
-                pst2.setString(3, p.getDescripcion());
-                pst2.setBoolean(4, p.isDisponible());
-                pst2.executeUpdate();
-
-                return altaValido;
+        if (rs.next()) {
+            //Si al menos me devuelve una fila, significa que ya existe una pista asigando a ese ID, por tanto, el registro no es válido
+            altaValido = false;
+            return altaValido;
         }
 
-        /**
-         * Metodo que elimina una reserva de la base de datos y de la lista de reservas
-         *
-         * @param idReserva
-         * @author Daniel
-         */
+        String sentenciaSQL = "INSERT INTO pistas VALUES (?,?,?,?)";
+        PreparedStatement pst2 = null;
+        pst2 = conexion.prepareStatement(sentenciaSQL);
+        pst2.setString(1, p.getIdPista());
+        pst2.setString(2, p.getDeporte());
+        pst2.setString(3, p.getDescripcion());
+        pst2.setBoolean(4, p.isDisponible());
+        pst2.executeUpdate();
 
-
-        /**
-         * Metodo que elimina un socio de la base de datos y de la lista de socio
-         *
-         * @param idSocio
-         * @author Daniel
-         */
-        public String bajaSocio (String idSocio) throws SQLException {
-
-                    //Comprobación para ver si se ha elegido un socio para eliminarr
-                    if (idSocio == null) return "Socio no seleccionado";
-
-                    //Comprobación para ver si el socio tiene reservas activas
-                    String consultaComprobacionSocioReserva = "SELECT id_reserva FROM reservas WHERE id_socio = ?";
-                    PreparedStatement pst =  conexion.prepareStatement(consultaComprobacionSocioReserva);
-                    pst.setString(1, idSocio);
-                    ResultSet rs = pst.executeQuery();
-
-                    if (rs.next()) {
-                        return "Socio con reservas activas";
-                    }
-
-                    String delete = "DELETE FROM socios WHERE id_socio = ?";
-                    PreparedStatement sentencia = null;
-
-                    sentencia = conexion.prepareStatement(delete);
-                    //Eliminará el socio con el ID que se haya seleccionado de la base de datos
-                    sentencia.setString(1, idSocio);
-                    sentencia.executeUpdate();
-
-                    return "Baja validada";
-            }
-
-        public boolean cancelarReserva (String idReserva) throws SQLException {
-
-            if (idReserva == null) return false;
-
-            String delete = "DELETE FROM reservas WHERE id_reserva = ?";
-            PreparedStatement sentencia = null;
-
-
-            sentencia = conexion.prepareStatement(delete);
-            //Eliminará el socio con el ID que se haya seleccionado de la base de datos
-            sentencia.setString(1, idReserva);
-            sentencia.executeUpdate();
-
-            return true;
-        }
-
-        public ArrayList<String> cargarReservasCombobox () throws SQLException {
-
-            ArrayList<String> reservas = new ArrayList<>();
-            String consulta = "select id_reserva from reservas";
-            PreparedStatement pst = conexion.prepareStatement(consulta);
-            ResultSet rs = pst.executeQuery();
-
-            while (rs.next()) {
-                reservas.add(rs.getString(1));
-            }
-            return reservas;
-        }
-
-        public ArrayList<String> cargarSociosCombobox () throws SQLException {
-
-            ArrayList<String> socios = new ArrayList<>();
-            String consulta = "select id_socio from socios";
-            PreparedStatement pst = conexion.prepareStatement(consulta);
-            ResultSet rs = pst.executeQuery();
-
-            while (rs.next()) {
-                socios.add(rs.getString(1));
-            }
-            return socios;
-        }
-
-        /**
-         * Metodo que carga los id de pistas de la base de datos en el Combobox
-         *
-         * @author Hugo
-         */
-        public ArrayList<String> cargarPistasCombobox () throws SQLException {
-            ArrayList<String> id = new ArrayList<>();
-            String consulta = "SELECT id_pista FROM pistas";
-            PreparedStatement pst = conexion.prepareStatement(consulta);
-            ResultSet rs = pst.executeQuery();
-
-            while (rs.next()) {
-                id.add(rs.getString("id_pista"));
-            }
-            return id;
-        }
-
-        /**
-         * Metodo que cambia la disponibilidad de una pista en la base de datos
-         * @param idPista
-         * @param seleccionado
-         * @throws SQLException
-         * @author Hugo
-         */
-
-        public boolean cambiarDisponibilidadPista (String idPista, Boolean seleccionado) throws SQLException {
-
-            if (idPista == null) return false;
-
-            if (seleccionado) {
-
-                String update = "UPDATE pistas SET disponible = ? WHERE id_pista = ?";
-                PreparedStatement pst2 = conexion.prepareStatement(update);
-                pst2.setInt(1, 1);
-                pst2.setString(2, idPista);
-                pst2.executeUpdate();
-
-            }
-
-            if (!seleccionado) {
-                String update = "UPDATE pistas SET disponible = ? WHERE id_pista = ?";
-                PreparedStatement pst2 = conexion.prepareStatement(update);
-                pst2.setInt(1, 0);
-                pst2.setString(2, idPista);
-                pst2.executeUpdate();
-            }
-
-            return true;
-        }
-
+        return altaValido;
     }
+
+
+    /**
+     * Metodo que elimina un socio de la base de datos y de la lista de socio
+     *
+     * @param idSocio
+     * @author Daniel
+     */
+    public String bajaSocio(String idSocio) throws SQLException {
+
+        //Comprobación para ver si se ha elegido un socio para eliminarr
+        if (idSocio == null) return "Socio no seleccionado";
+
+        //Comprobación para ver si el socio tiene reservas activas
+        String consultaComprobacionSocioReserva = "SELECT id_reserva FROM reservas WHERE id_socio = ?";
+        PreparedStatement pst = conexion.prepareStatement(consultaComprobacionSocioReserva);
+        pst.setString(1, idSocio);
+        ResultSet rs = pst.executeQuery();
+
+        if (rs.next()) {
+            return "Socio con reservas activas";
+        }
+
+        String delete = "DELETE FROM socios WHERE id_socio = ?";
+        PreparedStatement sentencia = null;
+
+        sentencia = conexion.prepareStatement(delete);
+        //Eliminará el socio con el ID que se haya seleccionado de la base de datos
+        sentencia.setString(1, idSocio);
+        sentencia.executeUpdate();
+
+        return "Baja validada";
+    }
+
+    /**
+     * Metodo que elimina una reserva de la base de datos
+     *
+     * @param idReserva
+     * @author Daniel
+     */
+    public boolean cancelarReserva(String idReserva) throws SQLException {
+
+        if (idReserva == null) return false;
+
+        String delete = "DELETE FROM reservas WHERE id_reserva = ?";
+        PreparedStatement sentencia = null;
+
+
+        sentencia = conexion.prepareStatement(delete);
+        //Eliminará el socio con el ID que se haya seleccionado de la base de datos
+        sentencia.setString(1, idReserva);
+        sentencia.executeUpdate();
+
+        return true;
+    }
+
+    public ArrayList<String> cargarReservasCombobox() throws SQLException {
+
+        ArrayList<String> reservas = new ArrayList<>();
+        String consulta = "select id_reserva from reservas";
+        PreparedStatement pst = conexion.prepareStatement(consulta);
+        ResultSet rs = pst.executeQuery();
+
+        while (rs.next()) {
+            reservas.add(rs.getString(1));
+        }
+        return reservas;
+    }
+
+    public ArrayList<String> cargarSociosCombobox() throws SQLException {
+
+        ArrayList<String> socios = new ArrayList<>();
+        String consulta = "select id_socio from socios";
+        PreparedStatement pst = conexion.prepareStatement(consulta);
+        ResultSet rs = pst.executeQuery();
+
+        while (rs.next()) {
+            socios.add(rs.getString(1));
+        }
+        return socios;
+    }
+
+    /**
+     * Metodo que carga los id de pistas de la base de datos en el Combobox
+     *
+     * @author Hugo
+     */
+    public ArrayList<String> cargarPistasCombobox() throws SQLException {
+        ArrayList<String> id = new ArrayList<>();
+        String consulta = "SELECT id_pista FROM pistas";
+        PreparedStatement pst = conexion.prepareStatement(consulta);
+        ResultSet rs = pst.executeQuery();
+
+        while (rs.next()) {
+            id.add(rs.getString("id_pista"));
+        }
+        return id;
+    }
+
+    /**
+     * Metodo que cambia la disponibilidad de una pista en la base de datos
+     *
+     * @param idPista
+     * @param seleccionado
+     * @throws SQLException
+     * @author Hugo
+     */
+
+    public boolean cambiarDisponibilidadPista(String idPista, Boolean seleccionado) throws SQLException {
+
+        if (idPista == null) return false;
+
+        if (seleccionado) {
+
+            String update = "UPDATE pistas SET disponible = ? WHERE id_pista = ?";
+            PreparedStatement pst2 = conexion.prepareStatement(update);
+            pst2.setInt(1, 1);
+            pst2.setString(2, idPista);
+            pst2.executeUpdate();
+
+        }
+
+        if (!seleccionado) {
+            String update = "UPDATE pistas SET disponible = ? WHERE id_pista = ?";
+            PreparedStatement pst2 = conexion.prepareStatement(update);
+            pst2.setInt(1, 0);
+            pst2.setString(2, idPista);
+            pst2.executeUpdate();
+        }
+
+        return true;
+    }
+
+}
